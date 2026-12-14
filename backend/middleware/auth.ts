@@ -1,6 +1,6 @@
-import User from "../models/User";
+import User from "../models/User.ts";
 import jwt from "jsonwebtoken";
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 
 export const protect = async (
   req: Request,

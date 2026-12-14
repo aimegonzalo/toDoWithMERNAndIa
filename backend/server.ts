@@ -11,8 +11,14 @@ const app = express();
 
 app.use(express.json());
 
-app.use("api/users", authRoutes)
+app.use("/api/users", authRoutes)
 
-app.listen(PORT, ()=>{
+const startServer = async () => {
+    await connectDB();
+
+    app.listen(PORT, ()=>{
     console.log(`Server started at port ${PORT}`)
-});
+    });
+};
+
+startServer();

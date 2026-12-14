@@ -1,6 +1,6 @@
 import express from "express";
-import User from "../models/User";
-import { protect } from "../middleware/auth";
+import User from "../models/User.ts";
+import { protect } from "../middleware/auth.ts";
 import jwt from "jsonwebtoken";
 
 const router = express.Router();
@@ -22,13 +22,14 @@ router.post("/register", async (req, res) => {
       .status(200)
       .json({ id: user.id, username: user.username, email: user.email, token });
   } catch (err) {
+    console.error("Registration failed:", err);
     res.status(500).json({ message: "server error" });
   }
 });
 
 //Log in
 router.post("/login", async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body ?? {};
   try {
     if (!email || !password) {
       return res.status(400).json({ message: "Please fill all the fields" });
@@ -42,13 +43,22 @@ router.post("/login", async (req, res) => {
       .status(200)
       .json({ id: user.id, username: user.username, email: user.email, token });
   } catch (err) {
+    console.error("Login failed:", err);
     res.status(500).json({ message: "server error" });
   }
 });
 
 //Me
 router.get("/me", protect, async (req, res) => {
-  res.status(200).json(req.user);
+  if (!req.user) {
+    return res.status(401).json({ message: "Not authorized" });
+  }
+
+  return res.status(200).json({
+    id: req.user.id,
+    username: req.user.username,
+    email: req.user.email,
+  });
 });
 
 //Generate jwt token
